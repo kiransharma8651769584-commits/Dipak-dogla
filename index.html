@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Single-Page Website Generator</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 20px;
+    }
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    h1 { margin-top: 0; font-size: 24px; }
+    .controls {
+      background: #1e293b;
+      padding: 18px;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-gen { background: #22c55e; color: #052e16; }
+    .btn-copy { background: #3b82f6; color: #fff; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: #e2e8f0;
+    }
+    iframe {
+      width: 100%;
+      height: 430px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: #fff;
+    }
+    textarea {
+      width: 100%;
+      height: 430px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: #86efac;
+      padding: 12px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .msg {
+      font-size: 13px;
+      color: #4ade80;
+      align-self: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Single-Page Website Generator</h1>
+
+    <div class="controls">
+      <div>
+        <label for="brand">Brand / Website Name</label>
+        <input id="brand" type="text" value="Apex Studio" />
+      </div>
+      <div>
+        <label for="tagline">Tagline / Hero Subtitle</label>
+        <input id="tagline" type="text" value="Fast, clean, and modern web experiences." />
+      </div>
+      <div>
+        <label for="cta">Button Text</label>
+        <input id="cta" type="text" value="Get Started" />
+      </div>
+      <div>
+        <label for="theme">Accent Color</label>
+        <select id="theme">
+          <option value="#2563eb" selected>Royal Blue</option>
+          <option value="#16a34a">Emerald Green</option>
+          <option value="#dc2626">Crimson Red</option>
+          <option value="#9333ea">Purple</option>
+          <option value="#ea580c">Orange</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-gen" onclick="generateSite()">Generate Page</button>
+      <button class="btn-copy" onclick="copyCode()">Copy HTML Code</button>
+      <span id="copyMsg" class="msg"></span>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>Live Preview</h2>
+        <iframe id="preview"></iframe>
+      </div>
+      <div class="panel">
+        <h2>Generated HTML Code</h2>
+        <textarea id="codeBox" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function generateSite() {
+      const brand = escapeHtml(document.getElementById("brand").value.trim() || "My Brand");
+      const tagline = escapeHtml(document.getElementById("tagline").value.trim() || "Welcome to our website.");
+      const cta = escapeHtml(document.getElementById("cta").value.trim() || "Learn More");
+      const accent = document.getElementById("theme").value;
+
+      const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${brand}</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; color: #0f172a; background: #f8fafc; line-height: 1.6; }
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo { font-weight: bold; font-size: 20px; color: ${accent}; }
+    nav a {
+      margin-left: 18px;
+      text-decoration: none;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .hero {
+      text-align: center;
+      padding: 72px 20px;
+      background: #ffffff;
+    }
+    .hero h1 { font-size: 38px; margin: 0 0 12px; }
+    .hero p { font-size: 18px; color: #475569; max-width: 600px; margin: 0 auto 24px; }
+    .btn {
+      display: inline-block;
+      background: ${accent};
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .features {
+      max-width: 960px;
+      margin: 40px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .card h3 { margin-top: 0; color: ${accent}; }
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: #64748b;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">${brand}</div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>${brand}</h1>
+    <p>${tagline}</p>
+    <a class="btn" href="#contact">${cta}</a>
+  </section>
+
+  <section id="features" class="features">
+    <div class="card">
+      <h3>Fast Setup</h3>
+      <p>Clean single-file structure ready to customize and publish anywhere.</p>
+    </div>
+    <div class="card">
+      <h3>Responsive Layout</h3>
+      <p>Adapts smoothly to mobile phones, tablets, and desktop screens.</p>
+    </div>
+    <div class="card">
+      <h3>Easy to Edit</h3>
+      <p>Simple HTML and CSS sections with zero external build tools required.</p>
+    </div>
+  </section>
+
+  <footer id="contact">
+    &copy; ${new Date().getFullYear()} ${brand}. All rights reserved.
+  </footer>
+</body>
+</html>`;
+
+      document.getElementById("codeBox").value = html;
+      document.getElementById("preview").srcdoc = html;
+      document.getElementById("copyMsg").textContent = "";
+    }
+
+    function copyCode() {
+      const codeBox = document.getElementById("codeBox");
+      codeBox.select();
+      navigator.clipboard.writeText(codeBox.value).then(() => {
+        document.getElementById("copyMsg").textContent = "Copied!";
+      });
+    }
+
+    generateSite();
+  </script>
+</body>
+</html>
